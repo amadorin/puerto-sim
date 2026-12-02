@@ -157,7 +157,8 @@ const STEP = 20; // m between profile points
 
 /** A route = elevation profile sampled every STEP metres. */
 export class Route {
-  constructor({ id, name, region = '', country = '', description = '', points, coords = null, source = 'perfil aproximado' }) {
+  constructor({ id, name, region = '', country = '', description = '', points, coords = null, source = 'perfil aproximado', virtualOnly = false }) {
+    this.virtualOnly = virtualOnly;
     this.id = id;
     this.name = name;
     this.region = region;
