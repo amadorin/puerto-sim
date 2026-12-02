@@ -14,6 +14,7 @@
   <!-- ================= RIDE STAGE ================= -->
   <main id="stage">
     <div id="streetview" hidden></div>
+    <div id="streetview-embed" hidden></div>
     <canvas id="road"></canvas>
 
     <section id="hud" aria-live="off">
@@ -109,12 +110,13 @@
         <!-- View -->
         <fieldset>
           <legend>3 · Vista</legend>
-          <label class="check"><input type="radio" name="view" value="streetview" checked /> Imágenes reales (Google Street View)</label>
-          <label class="check"><input type="radio" name="view" value="3d" /> Carretera 3D (sin conexión, sin clave)</label>
-          <label>API key de Google Maps
-            <input id="gmaps-key" type="password" placeholder="AIza…" autocomplete="off" />
+          <label class="check"><input type="radio" name="view" value="streetview" checked /> 📷 Imágenes reales (Google Street View)</label>
+          <label class="check"><input type="radio" name="view" value="3d" /> Carretera 3D animada</label>
+          <small class="hint">Funciona <b>sin clave</b>: las fotos reales de Street View van avanzando con tu velocidad.</small>
+          <label>API key de Google Maps <small>(opcional, más fluido)</small>
+            <input id="gmaps-key" type="password" placeholder="AIza… (opcional)" autocomplete="off" />
           </label>
-          <small class="hint">Se guarda solo en tu navegador. Activa <i>Maps JavaScript API</i> en Google Cloud y restringe la clave a tu dominio. Ver README.</small>
+          <small class="hint">Con clave se usa la API interactiva: panoramas cada ~10 m y transiciones más suaves. Se guarda solo en tu navegador. Ver README.</small>
         </fieldset>
       </div>
 

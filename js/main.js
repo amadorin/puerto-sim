@@ -9,6 +9,7 @@ import { SimulatedTrainer } from './ble/simulator.js';
 import { RoadRenderer } from './render/road3d.js';
 import { ProfileRenderer, gradeColor } from './render/profile.js';
 import { StreetViewPlayer } from './render/streetview.js';
+import { StreetViewEmbedPlayer } from './render/streetview-embed.js';
 import { MiniMap } from './render/minimap.js';
 
 const $ = (id) => document.getElementById(id);
@@ -33,6 +34,7 @@ const state = {
   gradeSentAt: 0,
   lastSampleAt: 0,
   view: 'streetview',
+  svMode: null, // 'api' (with key) | 'embed' (no key)
   svCovered: false,
   eta: null,
 };
@@ -47,6 +49,7 @@ const streetView = new StreetViewPlayer($('streetview'), {
   onCoverage: (ok) => { state.svCovered = ok; applyView(); if (!ok) toast('Sin Street View en este tramo · vista 3D'); },
   onLog: log,
 });
+const streetEmbed = new StreetViewEmbedPlayer($('streetview-embed'));
 
 // ------------------------------------------------------------------ settings
 function loadSettings() {
@@ -233,32 +236,44 @@ async function onGpx(e) {
 }
 
 // ------------------------------------------------------------------ view
+const streetViewActive = () => state.view === 'streetview' && state.route?.hasGeo
+  && ((state.svMode === 'api' && streetView.ready) || (state.svMode === 'embed' && streetEmbed.ready));
+
 function applyView() {
-  const sv = state.view === 'streetview' && streetView.ready && state.route?.hasGeo;
-  $('streetview').hidden = !sv;
+  const sv = streetViewActive();
+  $('streetview').hidden = !(sv && state.svMode === 'api');
+  $('streetview-embed').hidden = !(sv && state.svMode === 'embed');
   $('road').style.visibility = sv && state.svCovered ? 'hidden' : 'visible';
-  $('view-note').hidden = !(sv && !state.svCovered && state.svCovered !== null);
+  $('view-note').hidden = !(sv && !state.svCovered);
   $('view-note').textContent = 'Buscando imágenes de Street View… mostrando vista 3D';
+}
+
+function startEmbed() {
+  if (!streetEmbed.ready) streetEmbed.init();
+  streetEmbed.setRoute(state.route);
+  state.svMode = 'embed';
+  state.svCovered = true; // cannot detect coverage inside a cross-origin iframe
 }
 
 async function initStreetView() {
   const key = $('gmaps-key').value.trim();
   if (state.view !== 'streetview') return;
-  if (!state.route.hasGeo) { toast('Esta ruta no tiene coordenadas: vista 3D'); return; }
-  if (!key) { toast('Sin API key de Google: usando vista 3D'); state.view = '3d'; return; }
+  if (!state.route.hasGeo) { toast('Esta ruta no tiene coordenadas: vista 3D'); state.view = '3d'; return; }
+  if (!key) { startEmbed(); return; }
   try {
     if (!streetView.ready) await streetView.init(key);
     streetView.setRoute(state.route);
+    state.svMode = 'api';
     state.svCovered = false;
   } catch (err) {
-    toast(`Street View no disponible: ${err.message}`);
-    state.view = '3d';
+    toast(`API de Street View no disponible (${err.message}): usando visor sin clave`);
+    startEmbed();
   }
 }
 
 window.addEventListener('puertosim:maps-auth-failure', () => {
-  toast('❌ API key de Google inválida o sin Maps JavaScript API activada');
-  state.view = '3d';
+  toast('❌ API key de Google inválida: usando el visor de Street View sin clave');
+  if (state.running && state.route?.hasGeo) startEmbed();
   applyView();
 });
 
@@ -424,8 +439,10 @@ function frame(now) {
       }
     }
 
-    const showRoad = !(state.view === 'streetview' && streetView.ready && state.svCovered && r.hasGeo);
-    if (state.view === 'streetview' && streetView.ready && r.hasGeo) streetView.update(state.distance, { grade, speed: state.speed });
+    const sv = streetViewActive();
+    const showRoad = !(sv && state.svCovered);
+    if (sv && state.svMode === 'api') streetView.update(state.distance, { grade, speed: state.speed });
+    if (sv && state.svMode === 'embed') streetEmbed.update(state.distance, { grade, speed: state.speed });
     if (showRoad) {
       road.render({ distance: state.distance, cadence: state.paused ? 0 : state.cadence, power: state.power, grade, dt });
     }

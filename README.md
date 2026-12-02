@@ -15,7 +15,9 @@ Sin instalar nada: es una web estática (HTML + JavaScript) que puede funcionar 
   - **Pulsómetro** BLE opcional
 - 🏔️ **Modo simulación**: se envía la pendiente real al rodillo (con % de dificultad ajustable)
 - 🚴 **Física realista**: la velocidad virtual sale de tu potencia, tu peso, la pendiente, el rozamiento y el aire
-- 📷 **Street View tipo hyperlapse**: dos panoramas con doble buffer, fundido entre ellos y zoom progresivo para dar sensación de avance continuo
+- 📷 **Fotos reales de Google Street View, sin clave**: la imagen va avanzando por la carretera real según tu velocidad
+  (dos visores en doble buffer con fundido y zoom progresivo para dar sensación de avance continuo)
+  - Con API key opcional se usa la API interactiva: panoramas cada ~10 m y transiciones más suaves
 - 🛣️ **Rutas reales**: el trazado sale de OpenStreetMap (OSRM) y la altitud del DEM Copernicus (Open-Meteo). Se guardan en caché en el navegador
 - 🗺️ Minimapa topográfico (OpenTopoMap) y perfil coloreado por pendiente
 - 🎮 Vista **3D de respaldo** (sin clave ni cobertura de Street View), con las curvas reales de la carretera, mojones kilométricos y pancarta en la cima
@@ -44,7 +46,7 @@ Para añadir un puerto basta con añadir una entrada en `js/routes.js` con las c
 2. **Cierra la app de Tacx/Zwift** y cualquier otra que esté conectada al rodillo: la Flux S solo admite una conexión Bluetooth a la vez.
 3. *Conectar rodillo* → elige tu Tacx en la ventana del navegador.
 4. Pon tu peso, el de la bici y la dificultad (100 % = pendiente real).
-5. (Opcional) Pega tu API key de Google Maps para ver las imágenes reales.
+5. Deja marcada la vista **Imágenes reales**: funciona sin clave. (Opcional: pega una API key de Google Maps para que sea más fluido.)
 6. Elige un puerto y dale a **¡A rodar!**
 
 Atajos: `Espacio` pausa · `V` cambia de vista · `↑/↓` potencia del simulador.
@@ -57,7 +59,14 @@ Atajos: `Espacio` pausa · `V` cambia de vista · `↑/↓` potencia del simulad
 - La Flux S simula pendientes de hasta **~10 %**. En rampas más duras (Angliru, Mortirolo) el rodillo se queda en su máximo,
   pero la velocidad virtual sí sigue la pendiente real, así que irás igual de lento que en la carretera.
 
-## API key de Google Maps (Street View)
+## Street View: sin clave o con API key
+
+**Sin clave (por defecto)** se usa el visor incrustable de Google Maps (el mismo que genera *Compartir → Insertar mapa*).
+Cada vista tarda 1,5–3 s en cargar, así que las fotos se espacian por tiempo: subiendo a 10 km/h verás una
+nueva cada ~10 m; bajando rápido, cada 50–80 m. Entre foto y foto un zoom suave simula el avance.
+
+**Con API key (opcional)** se usa la Maps JavaScript API: localiza cada panorama a lo largo de la ruta y los encadena
+cada ~10 m, con transiciones más suaves. Para activarla:
 
 1. Entra en [Google Cloud Console](https://console.cloud.google.com/), crea un proyecto y activa la facturación.
 2. Activa **Maps JavaScript API**.
@@ -69,7 +78,8 @@ Atajos: `Espacio` pausa · `V` cambia de vista · `↑/↓` potencia del simulad
 Google Maps Platform tiene un tramo gratuito mensual por producto; un uso personal normalmente queda dentro, pero
 revisa los [precios actuales](https://mapsplatform.google.com/pricing/) y configura cuotas o alertas de presupuesto.
 
-Si no hay clave o un tramo no tiene cobertura de Street View, la app cambia sola a la vista 3D.
+Con clave, si un tramo no tiene cobertura de Street View la app cambia sola a la vista 3D. Sin clave no se puede
+detectar la cobertura: si un tramo sale en gris, pulsa `V` para pasar a la vista 3D.
 
 ## Desarrollo local
 
@@ -100,7 +110,8 @@ js/ble/tacx-fec.js    Tacx ANT+ FE-C sobre BLE (páginas 16, 25, 51, 55)
 js/ble/cycling-power.js
 js/ble/heartrate.js
 js/ble/simulator.js   rodillo virtual
-js/render/streetview.js  reproductor Street View (doble buffer + fundido)
+js/render/streetview.js        Street View con API key (doble buffer + fundido)
+js/render/streetview-embed.js  Street View sin clave (iframes en doble buffer)
 js/render/road3d.js      carretera pseudo-3D
 js/render/profile.js     perfil de altitud
 js/render/minimap.js     minimapa Leaflet
