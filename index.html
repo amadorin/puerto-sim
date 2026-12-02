@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PuertoSim · Sube puertos reales con tu rodillo</title>
+  <meta name="description" content="Simulador de puertos de montaña para rodillos inteligentes (Tacx Flux S y FTMS) con Web Bluetooth y Google Street View." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛰️</text></svg>" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+</head>
+<body>
+  <!-- ================= RIDE STAGE ================= -->
+  <main id="stage">
+    <div id="streetview" hidden></div>
+    <canvas id="road"></canvas>
+
+    <section id="hud" aria-live="off">
+      <div class="tile big"><span class="label">Potencia</span><span class="value" id="hud-power">0</span><span class="unit">W</span></div>
+      <div class="tile"><span class="label">W/kg</span><span class="value" id="hud-wkg">0.0</span></div>
+      <div class="tile"><span class="label">Velocidad</span><span class="value" id="hud-speed">0.0</span><span class="unit">km/h</span></div>
+      <div class="tile"><span class="label">Cadencia</span><span class="value" id="hud-cadence">–</span><span class="unit">rpm</span></div>
+      <div class="tile"><span class="label">Pulso</span><span class="value" id="hud-hr">–</span><span class="unit">ppm</span></div>
+      <div class="tile"><span class="label">Tiempo</span><span class="value" id="hud-time">0:00</span></div>
+    </section>
+
+    <section id="climb-info">
+      <div id="grade-badge"><span id="hud-grade">0.0</span><small>%</small></div>
+      <div class="climb-stats">
+        <div><span class="label">Recorrido</span><b id="hud-dist">0.00</b> / <span id="hud-total">0.0</span> km</div>
+        <div><span class="label">A la cima</span><b id="hud-remaining">0.0</b> km · <b id="hud-climb-left">0</b> m+</div>
+        <div><span class="label">Altitud</span><b id="hud-elev">0</b> m</div>
+        <div><span class="label">Llegada est.</span><b id="hud-eta">–</b></div>
+      </div>
+    </section>
+
+    <div id="minimap" hidden></div>
+    <div id="view-note" hidden></div>
+
+    <div id="sim-controls" hidden>
+      <label><span>Simulador <b><span id="sim-power-label">200</span> W</b></span>
+        <input id="sim-power" type="range" min="0" max="600" step="5" value="200" />
+      </label>
+      <small>↑ / ↓ para ajustar</small>
+    </div>
+
+    <footer id="bottom">
+      <canvas id="profile"></canvas>
+    </footer>
+
+    <nav id="toolbar">
+      <span id="route-title"></span>
+      <button id="btn-view" title="Cambiar vista (V)">🗺️ Vista</button>
+      <button id="btn-pause" title="Pausa (Espacio)">⏸ Pausa</button>
+      <button id="btn-finish" title="Terminar">🏁 Terminar</button>
+      <button id="btn-fullscreen" title="Pantalla completa">⛶</button>
+    </nav>
+
+    <div id="toast"></div>
+  </main>
+
+  <!-- ================= SETUP ================= -->
+  <section id="setup" class="overlay">
+    <div class="panel">
+      <header class="panel-head">
+        <h1>⛰️ PuertoSim</h1>
+        <p>Sube los puertos míticos con tu rodillo inteligente, viendo la carretera real.</p>
+      </header>
+
+      <div id="bt-warning" class="warning" hidden>
+        Tu navegador no soporta <b>Web Bluetooth</b>. Usa <b>Chrome</b> o <b>Edge</b> en macOS, Windows, Linux o Android
+        (Safari y Firefox no lo soportan). Puedes probar igualmente con el simulador.
+      </div>
+
+      <div class="grid">
+        <!-- Devices -->
+        <fieldset>
+          <legend>1 · Dispositivos</legend>
+          <div class="device">
+            <button id="btn-trainer" class="primary">🔗 Conectar rodillo</button>
+            <span id="trainer-status" class="status">Sin conectar</span>
+          </div>
+          <label class="inline">Protocolo
+            <select id="protocol">
+              <option value="auto">Auto (FTMS estándar)</option>
+              <option value="fec">Tacx FE-C (nativo Tacx)</option>
+            </select>
+          </label>
+          <div class="device">
+            <button id="btn-hr">❤️ Conectar pulsómetro</button>
+            <span id="hr-status" class="status">Opcional</span>
+          </div>
+          <label class="check"><input type="checkbox" id="use-sim" /> Usar simulador (sin rodillo)</label>
+        </fieldset>
+
+        <!-- Rider -->
+        <fieldset>
+          <legend>2 · Ciclista</legend>
+          <label class="inline">Tu peso <span><input id="rider-kg" type="number" min="30" max="150" step="0.5" value="72" /> kg</span></label>
+          <label class="inline">Peso bici <span><input id="bike-kg" type="number" min="5" max="25" step="0.1" value="8.5" /> kg</span></label>
+          <label class="inline">FTP <span><input id="ftp" type="number" min="80" max="500" step="1" value="230" /> W</span></label>
+          <label><span>Dificultad del rodillo: <b><span id="difficulty-label">100</span> %</b></span>
+            <input id="difficulty" type="range" min="0" max="100" step="5" value="100" />
+          </label>
+          <small class="hint">100 % = pendiente real. La Flux S simula hasta ~10 %: en rampas más duras notarás el máximo del rodillo, pero la velocidad virtual sí sigue la pendiente real.</small>
+        </fieldset>
+
+        <!-- View -->
+        <fieldset>
+          <legend>3 · Vista</legend>
+          <label class="check"><input type="radio" name="view" value="streetview" checked /> Imágenes reales (Google Street View)</label>
+          <label class="check"><input type="radio" name="view" value="3d" /> Carretera 3D (sin conexión, sin clave)</label>
+          <label>API key de Google Maps
+            <input id="gmaps-key" type="password" placeholder="AIza…" autocomplete="off" />
+          </label>
+          <small class="hint">Se guarda solo en tu navegador. Activa <i>Maps JavaScript API</i> en Google Cloud y restringe la clave a tu dominio. Ver README.</small>
+        </fieldset>
+      </div>
+
+      <!-- Routes -->
+      <fieldset class="routes">
+        <legend>4 · Elige puerto</legend>
+        <div id="route-list" class="route-list"></div>
+        <label class="gpx">📂 Cargar GPX propio <input id="gpx-file" type="file" accept=".gpx,application/gpx+xml" /></label>
+        <div id="route-preview" hidden>
+          <div class="preview-stats" id="preview-stats"></div>
+          <canvas id="preview-profile"></canvas>
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <span id="setup-log" class="status"></span>
+        <button id="btn-start" class="primary big" disabled>🚴 ¡A rodar!</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SUMMARY ================= -->
+  <section id="summary" class="overlay" hidden>
+    <div class="panel small">
+      <h2 id="summary-title">¡Cima conquistada!</h2>
+      <div id="summary-stats" class="summary-grid"></div>
+      <div class="actions">
+        <button id="btn-export">💾 Descargar TCX (Strava / Garmin)</button>
+        <button id="btn-again" class="primary">↺ Otro puerto</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
