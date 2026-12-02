@@ -216,7 +216,7 @@ function setRoute(route) {
     <span>media <b>${route.avgGrade.toFixed(1)} %</b></span>
     <span>máx <b>${route.maxGrade.toFixed(1)} %</b></span>
     <span><b>${Math.round(route.minElevation)} → ${Math.round(route.maxElevation)}</b> m</span>
-    <span>Fuente: ${route.source}${route.hasGeo ? ' · 📷 Street View posible' : ''}</span>`;
+    <span>Fuente: ${route.source}${route.virtualOnly ? ' · 🗺️ Vista virtual' : route.hasGeo ? ' · 📷 Street View posible' : ''}</span>`;
   preview.resize();
   preview.setRoute(route);
   preview.render(0);
