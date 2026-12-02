@@ -184,3 +184,19 @@ input[type='range'] { accent-color: var(--accent); }
 .summary-grid div { background: rgba(255, 255, 255, 0.05); border-radius: 10px; padding: 10px; text-align: center; }
 .summary-grid b { display: block; font-size: 1.4rem; color: var(--accent-2); }
 .summary-grid span { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* ---------------- Free route + preview map ---------------- */
+.free-route {
+  margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.free-title { font-weight: 600; }
+.free-inputs { display: flex; gap: 8px; flex-wrap: wrap; }
+.free-inputs input {
+  flex: 1 1 220px; background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px;
+}
+#preview-map {
+  height: 240px; margin-top: 10px; border-radius: 8px;
+  border: 1px solid var(--line); overflow: hidden; background: #0a0e14;
+}
