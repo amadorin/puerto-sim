@@ -1,6 +1,6 @@
-# ⛰️ PuertoSim
+# ⛰️ MeetKom Virtual
 
-Simulador de puertos de montaña para entrenar en rodillo, al estilo Zwift, pero con **la carretera real**:
+MeetKom Virtual: simulador de puertos de montaña y **rutas libres** para entrenar en rodillo, al estilo Zwift, pero con **la carretera real**:
 imágenes de **Google Street View** que avanzan según tu velocidad, **altimetría real** y control de la
 resistencia de tu rodillo inteligente (**Tacx Flux S** y cualquier rodillo **FTMS**) por **Bluetooth** desde el navegador.
 
@@ -24,6 +24,9 @@ Sin instalar nada: es una web estática (HTML + JavaScript).
 - 🗺️ Minimapa topográfico (OpenTopoMap) y perfil coloreado por pendiente
 - 🎮 Vista **3D de respaldo** (sin clave ni cobertura de Street View), con las curvas reales de la carretera, mojones kilométricos y pancarta en la cima
 - 📂 **Importación de GPX** (por ejemplo, exportado desde Strava, Komoot o Garmin)
+- 🗺️ **Ruta libre**: sal de donde quieras y llega a otro sitio (ej. Sanse → Miraflores). Geocodifica los dos puntos
+  (Nominatim), te pinta el **track** por carretera (OSRM) con su desnivel real y, como no hay fotos del recorrido,
+  se ve **planchado en virtual** (carretera 3D con las curvas reales y minimapa)
 - 💾 **Exportación TCX** con potencia, cadencia, pulso, distancia y altitud (Strava / Garmin Connect / TrainingPeaks)
 - 📊 Resumen: potencia media, normalizada, IF, W/kg, **VAM**…
 - 🧪 **Simulador** de rodillo para probar sin hardware (↑/↓ cambian la potencia)
@@ -111,6 +114,7 @@ js/physics.js         modelo de velocidad (potencia → velocidad)
 js/routes.js          puertos, clase Route (altitud, pendiente, posición, rumbo)
 js/geo.js             trazado real (OSRM) + altitud (Open-Meteo) con caché
 js/gpx.js             importación de GPX
+js/free-route.js      ruta libre: geocodificación (Nominatim) + track (OSRM) + altitud
 js/recorder.js        grabación y exportación TCX
 js/ble/trainer.js     selección del protocolo del rodillo
 js/ble/ftms.js        FTMS (Indoor Bike Data + Control Point)
