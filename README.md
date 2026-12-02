@@ -4,7 +4,9 @@ Simulador de puertos de montaña para entrenar en rodillo, al estilo Zwift, pero
 imágenes de **Google Street View** que avanzan según tu velocidad, **altimetría real** y control de la
 resistencia de tu rodillo inteligente (**Tacx Flux S** y cualquier rodillo **FTMS**) por **Bluetooth** desde el navegador.
 
-Sin instalar nada: es una web estática (HTML + JavaScript) que puede funcionar en GitHub Pages.
+Sin instalar nada: es una web estática (HTML + JavaScript).
+
+👉 **Úsalo en [amadornieto.es/rodillo](https://amadornieto.es/rodillo/)** (también en [GitHub Pages](https://amadorin.github.io/puerto-sim/)).
 
 ## Funcionalidades
 
@@ -71,7 +73,7 @@ cada ~10 m, con transiciones más suaves. Para activarla:
 1. Entra en [Google Cloud Console](https://console.cloud.google.com/), crea un proyecto y activa la facturación.
 2. Activa **Maps JavaScript API**.
 3. Crea una **API key** en *APIs y servicios → Credenciales* y **restríngela**:
-   - *Restricción de aplicación*: sitios web → `https://amadorin.github.io/*` y `http://localhost:*`
+   - *Restricción de aplicación*: sitios web → `https://amadornieto.es/rodillo/*`, `https://amadorin.github.io/*` y `http://localhost:*`
    - *Restricción de API*: solo Maps JavaScript API
 4. Pégala en la pantalla de inicio. Se guarda **solo en tu navegador** (`localStorage`) y nunca se sube al repositorio.
 
