@@ -67,7 +67,7 @@ export async function fetchElevations(points, every = 80) {
 }
 
 /** Densify a polyline so consecutive points are at most `maxStep` m apart, adding cumulative distance. */
-function densify(points, maxStep = 40) {
+export function densify(points, maxStep = 40) {
   const out = [{ ...points[0], d: 0 }];
   let d = 0;
   for (let i = 1; i < points.length; i++) {
