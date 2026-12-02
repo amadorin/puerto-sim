@@ -504,6 +504,7 @@ function init() {
     else document.documentElement.requestFullscreen().catch(() => {});
   });
   $('btn-export').addEventListener('click', () => recorder.download(state.route.name));
+  $('btn-export-fit').addEventListener('click', () => recorder.downloadFit(state.route.name));
   $('btn-again').addEventListener('click', () => { $('summary').hidden = true; $('setup').hidden = false; });
 
   window.addEventListener('keydown', (e) => {
