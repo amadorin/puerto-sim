@@ -68,9 +68,9 @@ export class Recorder {
         <TriggerMethod>Manual</TriggerMethod>
         <Track>${pts}
         </Track>
-        <Notes>PuertoSim - ${routeName}</Notes>
+        <Notes>MeetKom Virtual - ${routeName}</Notes>
       </Lap>
-      <Creator xsi:type="Device_t" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><Name>PuertoSim</Name></Creator>
+      <Creator xsi:type="Device_t" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><Name>MeetKom Virtual</Name></Creator>
     </Activity>
   </Activities>
 </TrainingCenterDatabase>
@@ -82,7 +82,7 @@ export class Recorder {
     const a = document.createElement('a');
     const date = (this.startedAt || new Date()).toISOString().slice(0, 16).replace(/[:T]/g, '-');
     a.href = URL.createObjectURL(blob);
-    a.download = `puertosim-${routeName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${date}.tcx`;
+    a.download = `meetkom-virtual-${routeName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${date}.tcx`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
