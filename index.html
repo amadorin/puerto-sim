@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PuertoSim · Sube puertos reales con tu rodillo</title>
-  <meta name="description" content="Simulador de puertos de montaña para rodillos inteligentes (Tacx Flux S y FTMS) con Web Bluetooth y Google Street View." />
+  <title>MeetKom Virtual · Sube puertos reales con tu rodillo</title>
+  <meta name="description" content="MeetKom Virtual: simulador de puertos y rutas libres para rodillos inteligentes (Tacx Flux S y FTMS) con Web Bluetooth y Google Street View." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛰️</text></svg>" />
   <link rel="stylesheet" href="vendor/leaflet.css" />
   <link rel="stylesheet" href="css/styles.css" />
@@ -65,7 +65,7 @@
   <section id="setup" class="overlay">
     <div class="panel">
       <header class="panel-head">
-        <h1>⛰️ PuertoSim</h1>
+        <h1>⛰️ MeetKom Virtual</h1>
         <p>Sube los puertos míticos con tu rodillo inteligente, viendo la carretera real.</p>
       </header>
 
@@ -125,9 +125,19 @@
         <legend>4 · Elige puerto</legend>
         <div id="route-list" class="route-list"></div>
         <label class="gpx">📂 Cargar GPX propio <input id="gpx-file" type="file" accept=".gpx,application/gpx+xml" /></label>
+        <div class="free-route">
+          <span class="free-title">🗺️ O traza tu ruta libre: sal de donde quieras y llega a otro sitio</span>
+          <div class="free-inputs">
+            <input id="free-origin" type="text" placeholder="Salida (ej. San Sebastián de los Reyes)" />
+            <input id="free-destination" type="text" placeholder="Llegada (ej. Miraflores de la Sierra)" />
+            <button id="btn-free-route">Trazar ruta</button>
+          </div>
+          <small class="hint">Te pinta el track por carretera y calcula el desnivel. Como no hay fotos del recorrido, la ruta libre se ve planchada en virtual (carretera 3D).</small>
+        </div>
         <div id="route-preview" hidden>
           <div class="preview-stats" id="preview-stats"></div>
           <canvas id="preview-profile"></canvas>
+          <div id="preview-map" hidden></div>
         </div>
       </fieldset>
 
