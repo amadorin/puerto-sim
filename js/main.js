@@ -1,6 +1,7 @@
 import { CLIMBS } from './routes.js';
 import { loadClimb } from './geo.js';
 import { parseGpx } from './gpx.js';
+import { buildFreeRoute } from './free-route.js';
 import { BikePhysics, steadySpeed, windCoefficient, DEFAULT_PARAMS } from './physics.js';
 import { Recorder } from './recorder.js';
 import { connectTrainer, isBluetoothAvailable } from './ble/trainer.js';
@@ -45,6 +46,7 @@ const road = new RoadRenderer($('road'));
 const profile = new ProfileRenderer($('profile'));
 const preview = new ProfileRenderer($('preview-profile'));
 const minimap = new MiniMap($('minimap'));
+const previewMap = new MiniMap($('preview-map'));
 const streetView = new StreetViewPlayer($('streetview'), {
   onCoverage: (ok) => { state.svCovered = ok; applyView(); if (!ok) toast('Sin Street View en este tramo · vista 3D'); },
   onLog: log,
@@ -84,7 +86,7 @@ const difficulty = () => (+$('difficulty').value) / 100;
 
 // ------------------------------------------------------------------ logging
 function log(msg) {
-  console.log('[PuertoSim]', msg);
+  console.log('[MeetKom Virtual]', msg);
   $('setup-log').textContent = msg;
 }
 
@@ -218,8 +220,29 @@ function setRoute(route) {
   preview.resize();
   preview.setRoute(route);
   preview.render(0);
+  previewMap.setRoute(route);
+  // Free routes have no photos: force the virtual 3D road and disable Street View
+  const svRadio = document.querySelector('input[name=view][value="streetview"]');
+  svRadio.disabled = !!route.virtualOnly;
+  if (route.virtualOnly) document.querySelector('input[name=view][value="3d"]').checked = true;
   log(`${route.name} listo`);
   updateStartButton();
+}
+
+async function onFreeRoute() {
+  const origin = $('free-origin').value.trim();
+  const destination = $('free-destination').value.trim();
+  if (!origin || !destination) { log('Pon salida y llegada'); return; }
+  $('btn-free-route').disabled = true;
+  try {
+    const route = await buildFreeRoute(origin, destination, { onLog: log });
+    document.querySelectorAll('.route-card').forEach((b) => b.classList.remove('selected'));
+    setRoute(route);
+    toast('Ruta libre: sin fotos, se ve en vista virtual');
+  } catch (err) {
+    log(`Ruta libre: ${err.message}`);
+  }
+  $('btn-free-route').disabled = false;
 }
 
 async function onGpx(e) {
@@ -280,7 +303,7 @@ window.addEventListener('puertosim:maps-auth-failure', () => {
 // ------------------------------------------------------------------ ride control
 async function startRide() {
   saveSettings();
-  state.view = document.querySelector('input[name=view]:checked').value;
+  state.view = state.route.virtualOnly ? '3d' : document.querySelector('input[name=view]:checked').value;
   Object.assign(state, { distance: 0, elapsed: 0, speed: 0, sentGrade: null, gradeSentAt: 0, lastSampleAt: 0, paused: false, eta: null, powerHistory: [] });
   physics.reset();
   recorder.reset();
@@ -466,6 +489,8 @@ function init() {
   $('btn-hr').addEventListener('click', onConnectHr);
   $('use-sim').addEventListener('change', onToggleSim);
   $('gpx-file').addEventListener('change', onGpx);
+  $('btn-free-route').addEventListener('click', onFreeRoute);
+  ['free-origin', 'free-destination'].forEach((id) => $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') onFreeRoute(); }));
   $('difficulty').addEventListener('input', (e) => { $('difficulty-label').textContent = e.target.value; state.sentGrade = null; });
   ['rider-kg', 'bike-kg', 'ftp', 'protocol', 'gmaps-key'].forEach((id) => $(id).addEventListener('change', saveSettings));
   document.querySelectorAll('input[name=view]').forEach((el) => el.addEventListener('change', saveSettings));
@@ -507,6 +532,7 @@ function init() {
 
 async function toggleView() {
   if (!state.running) return;
+  if (state.route?.virtualOnly) { toast('Ruta libre: solo vista virtual (sin fotos del recorrido)'); return; }
   if (state.view === 'streetview') {
     state.view = '3d';
   } else {
