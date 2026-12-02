@@ -1,4 +1,5 @@
-// Records one sample per second and exports a TCX file (uploadable to Strava, Garmin Connect, etc).
+// Records one sample per second and exports TCX and FIT files (uploadable to Strava, Garmin Connect, TrainingPeaks, etc).
+import { buildFit } from './fit.js';
 
 export class Recorder {
   constructor() { this.reset(); }
@@ -83,6 +84,20 @@ export class Recorder {
     const date = (this.startedAt || new Date()).toISOString().slice(0, 16).replace(/[:T]/g, '-');
     a.href = URL.createObjectURL(blob);
     a.download = `meetkom-virtual-${routeName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${date}.tcx`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+
+  toFit() {
+    return buildFit(this.samples, this.startedAt || new Date(), this.summary);
+  }
+
+  downloadFit(routeName) {
+    const blob = new Blob([this.toFit()], { type: 'application/vnd.ant.fit' });
+    const a = document.createElement('a');
+    const date = (this.startedAt || new Date()).toISOString().slice(0, 16).replace(/[:T]/g, '-');
+    a.href = URL.createObjectURL(blob);
+    a.download = `meetkom-virtual-${routeName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${date}.fit`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   }
