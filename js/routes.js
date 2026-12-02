@@ -52,6 +52,26 @@ export const CLIMBS = [
     segments: [[1, 2.0], [1, 3.0], [1, 3.5], [1, 4.5], [1, 5.5], [1, 6.0], [1, 6.0], [1, 5.5], [1, 5.0], [0.3, 3.0]],
   },
   {
+    id: 'ratpenat-sitges',
+    waypoints: [[41.26456, 1.92691], [41.28228, 1.90621]],
+    name: 'Rat Penat por Sitges',
+    region: 'Port Ginesta, Garraf',
+    country: '🇪🇸',
+    description: 'La clásica del Garraf desde el mar: corta, dura y con rampas por encima del 12 %.',
+    startElevation: 30,
+    segments: [[1, 10.5], [1, 9.5], [1, 6.0], [1, 7.5], [0.7, 9.0]],
+  },
+  {
+    id: 'ratpenat-plana-novella',
+    waypoints: [[41.2909, 1.8561], [41.28228, 1.90621]],
+    name: 'Rat Penat por la Plana Novella',
+    region: 'Olivella, Garraf',
+    country: '🇪🇸',
+    description: 'Vertiente interior, rompepiernas: subidas y bajadas por el macizo hasta el alto.',
+    startElevation: 280,
+    segments: [[1, 4.5], [1, 2.5], [1, 1.0], [1, 5.0], [1, 3.5], [0.7, 6.0]],
+  },
+  {
     id: 'alpe-huez',
     waypoints: [[45.0556, 6.0306], [45.0917, 6.0686]], // [lat, lon] inicio -> cima
     name: "Alpe d'Huez",

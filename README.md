@@ -36,6 +36,8 @@ Sin instalar nada: es una web estática (HTML + JavaScript).
 | 🇪🇸 Puerto de la Morcuera | Rascafría (norte) | ~15 km | ~615 m |
 | 🇪🇸 Puerto de Canencia | Miraflores de la Sierra (sur) | ~7.6 km | ~370 m |
 | 🇪🇸 Puerto de Canencia | Canencia (norte) | ~9.3 km | ~370 m |
+| 🇪🇸 Rat Penat | Port Ginesta, Sitges | ~4.7 km | ~450 m |
+| 🇪🇸 Rat Penat | Plana Novella, Olivella | ~5.7 km | ~200 m |
 | 🇫🇷 Alpe d'Huez | Bourg-d'Oisans | ~15 km | ~1100 m |
 | 🇪🇸 L'Angliru | La Vega (Riosa) | ~12.5 km | ~1250 m |
 | 🇪🇸 Lagos de Covadonga | Covadonga | ~12.4 km | ~840 m |
