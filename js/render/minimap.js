@@ -22,7 +22,9 @@ export class MiniMap {
     const latlngs = route.coords.map((c) => [c.lat, c.lon]);
     this.line = L.polyline(latlngs, { color: '#ff1744', weight: 4, opacity: 0.85 }).addTo(this.map);
     this.marker = L.circleMarker(latlngs[0], { radius: 7, color: '#fff', weight: 2, fillColor: '#1e88e5', fillOpacity: 1 }).addTo(this.map);
-    setTimeout(() => { this.map.invalidateSize(); this.map.fitBounds(this.line.getBounds(), { padding: [10, 10] }); }, 50);
+    const refit = () => { this.map.invalidateSize(); this.map.fitBounds(this.line.getBounds(), { padding: [10, 10] }); };
+    setTimeout(refit, 50);
+    setTimeout(refit, 600); // containers that were hidden when the map was created
     this.route = route;
     this.lastPan = 0;
   }
